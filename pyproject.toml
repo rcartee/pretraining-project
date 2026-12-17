@@ -1,5 +1,13 @@
 [project]
 name = "pretraining-project"
 version = "0.1.0"
-requires-python = ">=3.14"
-dependencies = []
+requires-python = ">=3.14.7"
+dependencies = [
+    "datasets>=5.2.0",
+    "matplotlib>=3.11.2",
+    "pyyaml>=6.0.4",
+    "requests>=2.34.2",
+    "torch>=2.15.0",
+    "transformers>=5.26.0",
+    "zstandard>=0.25.0",
+]

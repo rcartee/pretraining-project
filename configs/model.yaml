@@ -1,0 +1,5 @@
+depth: 8
+d_embed: 384
+d_hidden: 768
+attn_heads: 12
+tokenizer: gpt2

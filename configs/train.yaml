@@ -1,0 +1,5 @@
+lr: 6.0e-4
+batch_size: 10
+context_length: 512
+total_tokens: 600.0e+6
+num_embeddings: 100
