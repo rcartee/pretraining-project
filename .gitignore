@@ -2,6 +2,10 @@
 .venv/
 .vscode/
 cached_embeddings/
+cached_embeddings_old/
 embeddings/
+pca_plots_old/
 pca_plots/
+word_sim_plots/
+word_sim_plots_old/
 __pycache__/

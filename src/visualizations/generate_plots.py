@@ -1,5 +1,30 @@
-from src.data.paths import CONFIGS, EMBEDDINGS, PLOTS, CACHED_EMBEDDINGS, PCA_PLOTS
-from src.visualizations.embed_tokens import american, british, word_pairs, number_matchings, string_tokens, numerical_tokens, colors
+from src.data.paths import (
+    CONFIGS, 
+    EMBEDDINGS, 
+    PLOTS, 
+    CACHED_EMBEDDINGS, 
+    CACHED_EMBEDDINGS_OLD,
+    PCA_PLOTS, 
+    DIGIT_DIGIT, 
+    DIGIT_LETTER, 
+    LETTER_DIGIT, 
+    LETTER_LETTER,
+    DIGIT_DIGIT_OLD,
+    DIGIT_LETTER_OLD,
+    LETTER_DIGIT_OLD,
+    LETTER_LETTER_OLD,
+    PLOTS,
+    PLOTS_OLD,
+    )
+from src.visualizations.embed_tokens import (
+    american, 
+    british, 
+    word_pairs, 
+    number_matchings, 
+    string_tokens, 
+    numerical_tokens, 
+    colors
+)
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -76,9 +101,12 @@ def plot_sim_in_group(
     id: int,
     group: dict[str, int],
     name: str,
-    filename: str
+    filename: str,
+    save_path: Path,
+    minlim: float = -0.25,
+    maxlim: float = 1.25,
 ):   
-    for file in CACHED_EMBEDDINGS.glob("*-100.pt"):
+    for index, file in enumerate(CACHED_EMBEDDINGS_OLD.glob("*.pt")):
 
         fig, axes = plt.subplots(nrows=1, ncols=1)
         plot_vals: list[tuple[str, float]] = []
@@ -92,9 +120,10 @@ def plot_sim_in_group(
         sims: list[float] = [i[1] for i in plot_vals]
         axes.plot(labels, sims)
         axes.set_ylabel("similarity")
-        axes.set_title(name)
+        axes.set_title(name + f", Training Progress = {index}")
+        axes.set_ylim(minlim, maxlim)
         fig.savefig(
-            Path(PLOTS / filename),
+            Path(save_path / (filename + f"-{index}")),
             dpi=300,
             bbox_inches="tight"
         )
@@ -120,13 +149,13 @@ def PCA_snapshot(
     colors = cmap(np.linspace(0, 0.9, len(items)))
 
     pca_out: Optional[dict] = None
-    for file in CACHED_EMBEDDINGS.glob("*-100.pt"):
+    for file in CACHED_EMBEDDINGS_OLD.glob("*-100.pt"):
         embedding: torch.Tensor = torch.load(file, map_location="cpu")["weight"]
         pca_out = fit_pca(embedding.numpy())
     assert pca_out is not None
     
 
-    for index, file in enumerate(CACHED_EMBEDDINGS.glob("*.pt")):
+    for index, file in enumerate(CACHED_EMBEDDINGS_OLD.glob("*.pt")):
         embedding: torch.Tensor = torch.load(file, map_location="cpu")["weight"]
 
         fig, axes = plt.subplots(nrows=1, ncols=1)
@@ -151,22 +180,19 @@ def PCA_snapshot(
             bbox_inches="tight"
         )
         plt.close()
-            
-            
 
+# plot_similarity(word_pairs, american, british, "American-British Word Pairs", "american-british")
+# plot_similarity(number_matchings, numerical_tokens, string_tokens, "Number-Letter Word Pairs", "number-letter")
 
-plot_similarity(word_pairs, american, british, "American-British Word Pairs", "american-british")
-plot_similarity(number_matchings, numerical_tokens, string_tokens, "Number-Letter Word Pairs", "number-letter")
+# number: str = "5"
+# letter: str = "five"
+# number_id: Optional[int] = numerical_tokens.get(number)
+# letter_id: Optional[int] = string_tokens.get(letter)
+# assert number_id is not None
+# assert letter_id is not None
 
-number: str = "5"
-letter: str = "five"
-number_id: Optional[int] = numerical_tokens.get(number)
-letter_id: Optional[int] = string_tokens.get(letter)
-assert number_id is not None
-assert letter_id is not None
-
-plot_sim_in_group(number_id, numerical_tokens, "Similarity between \"5\" and Digit-Numbers", filename="digits-digits-similarity")
-plot_sim_in_group(number_id, string_tokens, "Similarity between \"5\" and Letter-Numbers", filename="digits-letters-similarity")
-plot_sim_in_group(letter_id, numerical_tokens, "Similarity between \"five\" and Digit-Numbers", filename="letters-digits-similarity")
-plot_sim_in_group(letter_id, string_tokens, "Similarity between \"five\" and Letter-Numbers", filename="letters-letters-similarity")
-PCA_snapshot(colors, "2-D Color PCA", "colors-pca")
+# plot_sim_in_group(number_id, numerical_tokens, "Similarity between \"5\" and Digit-Numbers, 7M Params", filename="7m-digit-digit", save_path=DIGIT_DIGIT_OLD)
+# plot_sim_in_group(number_id, string_tokens, "Similarity between \"5\" and Letter-Numbers, 7M Params", filename="7m-digit-letter", save_path=DIGIT_LETTER_OLD)
+# plot_sim_in_group(letter_id, numerical_tokens, "Similarity between \"five\" and Digit-Numbers, 7M Params", filename="7m-letter-digit", save_path=LETTER_DIGIT_OLD)
+# plot_sim_in_group(letter_id, string_tokens, "Similarity between \"five\" and Letter-Numbers, 7M Params", filename="7m-letter-letter", save_path=LETTER_LETTER_OLD)
+PCA_snapshot(colors, "2-D Color PCA, 7M Params", "colors-pca")
